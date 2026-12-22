@@ -48,6 +48,8 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-s
 .dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 .hb{display:grid;grid-template-columns:minmax(110px,40%) 1fr 34px;gap:8px;align-items:center;font-size:11.5px;padding:4px 0;cursor:pointer}
 .hb:hover .lb{color:var(--navy);font-weight:600}
+.hb.sel .lb{color:var(--navy);font-weight:700}
+.hb.sel .tr div{background:var(--gold)}
 .hb .lb{color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb .tr{height:8px;background:#f0f2f5;border-radius:4px;overflow:hidden}
 .hb .tr>div{height:100%;background:var(--navy);border-radius:4px}
@@ -56,6 +58,7 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-s
 .zbox{flex:1;border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer}
 .zbox:hover{border-color:var(--navy)}.zbox.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(232,184,75,.3)}
 .zbox b{display:block;font-size:22px}.zbox span{font-size:11px;color:var(--text3)}
+.fbar{position:sticky;top:0;z-index:50;padding:12px 16px;box-shadow:0 4px 14px rgba(26,35,64,.10)}
 .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
 .fld{display:flex;flex-direction:column;gap:3px}
 .fld span{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px}
@@ -104,11 +107,23 @@ tr:hover td{background:#f8faff}
   <a class="tt-tab" href="materiales.html">🧩 Materiales</a>
 </div>
 <div class="main">
+  <div class="card fbar" id="fbar">
+    <div class="filters" style="margin-bottom:0">
+      <label class="fld"><span>Mes</span><select id="fMes"></select></label>
+      <label class="fld"><span>Zona</span><select id="fZona"><option value="">Todas</option><option value="L">Lima</option><option value="P">Provincias</option></select></label>
+      <label class="fld"><span>Distrito / ciudad</span><select id="fDist"></select></label>
+      <label class="fld"><span>Estado</span><select id="fEst"><option value="">Todos</option><option value="C">Efectiva</option><option value="P">Programada</option><option value="N">No efectiva</option></select></label>
+      <label class="fld"><span>Buscar tienda</span><input id="fQ" placeholder="Nombre de la tienda"></label>
+      <button class="link" id="reset">↺ Limpiar</button>
+      <span style="flex:1"></span>
+      <span id="count" style="font-size:13px;color:var(--navy);font-weight:700"></span>
+    </div>
+  </div>
   <div class="sec-hdr">Resumen de aperturas 2026</div>
   <div class="kpis" id="kpis"></div>
 
   <div class="sec-hdr">Aperturas por mes</div>
-  <div class="sec-note">Clic en un mes para filtrar el listado. Los meses de mayor movimiento reciente (noviembre y diciembre) aparecen resaltados.</div>
+  <div class="sec-note">Clic en un mes para filtrar toda la página. Los meses de mayor movimiento reciente (noviembre y diciembre) aparecen resaltados.</div>
   <div class="two">
     <div class="card">
       <div class="card-title">Tiendas nuevas por mes</div>
@@ -141,21 +156,14 @@ tr:hover td{background:#f8faff}
       <span><i style="border-color:#1a2340;background:#1a2340"></i>Ene–Oct 2026 (efectiva)</span>
       <span><i style="border-color:#d97706;background:#fff"></i>Programada</span>
       <span><i style="border-color:#e74c3c;background:#e74c3c"></i>No efectiva</span>
-      <span style="color:var(--text3)">El mapa respeta los filtros del listado (mes, zona, distrito, estado).</span>
+      <span style="color:var(--text3)">El mapa y todo el tablero respetan los filtros de arriba (mes, zona, distrito, estado, búsqueda).</span>
     </div>
   </div>
 
   <div class="sec-hdr">Listado de nuevas aperturas</div>
   <div class="card">
-    <div class="filters">
-      <label class="fld"><span>Mes</span><select id="fMes"></select></label>
-      <label class="fld"><span>Zona</span><select id="fZona"><option value="">Todas</option><option value="L">Lima</option><option value="P">Provincias</option></select></label>
-      <label class="fld"><span>Distrito / ciudad</span><select id="fDist"></select></label>
-      <label class="fld"><span>Estado</span><select id="fEst"><option value="">Todos</option><option value="C">Efectiva</option><option value="P">Programada</option><option value="N">No efectiva</option></select></label>
-      <label class="fld"><span>Buscar tienda</span><input id="fQ" placeholder="Nombre de la tienda"></label>
-      <button class="link" id="reset">↺ Limpiar</button>
-      <span style="flex:1"></span>
-      <span id="count" style="font-size:12px;color:var(--text2);font-weight:600"></span>
+    <div class="filters" style="justify-content:space-between;align-items:center">
+      <span id="count2" style="font-size:12px;color:var(--text2);font-weight:600"></span>
       <button class="btn" id="csv">⬇ Descargar listado (CSV)</button>
     </div>
     <div class="tw"><table><thead><tr><th>#</th><th>Tienda</th><th>Distrito / ciudad</th><th>Zona</th><th>Mes</th><th>Estado</th></tr></thead><tbody id="tb"></tbody></table></div>
@@ -183,16 +191,23 @@ const S = {mes:'',zona:'',dist:'',est:'',q:'',lim:80};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
+const match = (r,skip={}) => {
+  const q = S.q.trim().toUpperCase();
+  return (skip.mes||!S.mes||r.m===S.mes)&&(skip.zona||!S.zona||r.z===S.zona)&&(skip.dist||!S.dist||r.d===S.dist)&&(skip.est||!S.est||r.e===S.est)&&(!q||r.n.includes(q));
+};
+const sel = skip => REC.filter(r=>match(r,skip));
+const pct = (a,b) => b?Math.round(a/b*100):0;
 function kpis(){
-  const T = REC.length, nd = new Set(REC.map(r=>r.d).filter(d=>d!=='Por confirmar')).size;
-  const hot = REC.filter(r=>HOT.includes(r.m)).length;
-  const lima = REC.filter(r=>r.z==='L').length;
-  const prog = REC.filter(r=>r.e==='P').length;
-  const nov = REC.filter(r=>r.m==='2026-11').length, dic = REC.filter(r=>r.m==='2026-12').length;
+  const R = sel({}), T = R.length, nd = new Set(R.map(r=>r.d).filter(d=>d!=='Por confirmar')).size;
+  const hot = R.filter(r=>HOT.includes(r.m)).length;
+  const lima = R.filter(r=>r.z==='L').length;
+  const prog = R.filter(r=>r.e==='P').length;
+  const nov = R.filter(r=>r.m==='2026-11').length, dic = R.filter(r=>r.m==='2026-12').length;
+  const filt = !!(S.mes||S.zona||S.dist||S.est||S.q.trim());
   const items = [
-    ['var(--navy)', T, 'Nuevas aperturas 2026', 'Tambo · enero a diciembre'],
-    ['var(--gold)', hot, 'Nov + Dic 2026', `${Math.round(hot/T*100)}% del año · Nov ${nov} · Dic ${dic}`, 'hl'],
-    ['#1d4ed8', lima, 'En Lima', `${Math.round(lima/T*100)}% · ${T-lima} en provincias`],
+    ['var(--navy)', T, filt?'Aperturas con los filtros':'Nuevas aperturas 2026', filt?`de ${REC.length.toLocaleString()} en el año`:'Tambo · enero a diciembre'],
+    ['var(--gold)', hot, 'Nov + Dic 2026', `${pct(hot,T)}% de la selección · Nov ${nov} · Dic ${dic}`, 'hl'],
+    ['#1d4ed8', lima, 'En Lima', `${pct(lima,T)}% · ${T-lima} en provincias`],
     ['#7e22ce', nd, 'Distritos / ciudades', 'con al menos una apertura'],
     ['var(--amber)', prog, 'Próximas aperturas', 'programadas a partir del corte']
   ];
@@ -200,8 +215,8 @@ function kpis(){
 }
 function chart(){
   const by = {}; MESES.forEach(m=>by[m]={C:0,P:0,N:0,t:0});
-  REC.forEach(r=>{by[r.m][r.e]++;by[r.m].t++});
-  const max = Math.max(...MESES.map(m=>by[m].t));
+  sel({mes:1}).forEach(r=>{by[r.m][r.e]++;by[r.m].t++});
+  const max = Math.max(1,...MESES.map(m=>by[m].t));
   const H = 150;
   $('chart').innerHTML = MESES.map(m=>{
     const b = by[m], h = v => Math.round(v/max*H);
@@ -213,27 +228,34 @@ function chart(){
         <div style="height:${h(b.N)}px;background:var(--red)"></div>
       </div><div class="mlab">${mShort(m)}</div></div>`;
   }).join('');
-  document.querySelectorAll('#chart .col').forEach(c=>c.onclick=()=>{S.mes = S.mes===c.dataset.m?'':c.dataset.m; $('fMes').value=S.mes; S.lim=80; draw();});
+  document.querySelectorAll('#chart .col').forEach(c=>c.onclick=()=>{S.mes = S.mes===c.dataset.m?'':c.dataset.m; S.lim=80; draw();});
 }
 function side(){
-  const base = REC.filter(r=>!S.mes||r.m===S.mes);
+  const base = sel({zona:1,dist:1});
   const l = base.filter(r=>r.z==='L').length, p = base.length-l;
   $('zone').innerHTML = `<div class="zbox ${S.zona==='L'?'sel':''}" data-z="L"><b>${l}</b><span>Lima</span></div><div class="zbox ${S.zona==='P'?'sel':''}" data-z="P"><b>${p}</b><span>Provincias</span></div>`;
-  document.querySelectorAll('#zone .zbox').forEach(z=>z.onclick=()=>{S.zona = S.zona===z.dataset.z?'':z.dataset.z; $('fZona').value=S.zona; S.lim=80; draw();});
-  const sub = base.filter(r=>!S.zona||r.z===S.zona);
+  document.querySelectorAll('#zone .zbox').forEach(z=>z.onclick=()=>{S.zona = S.zona===z.dataset.z?'':z.dataset.z; S.lim=80; draw();});
+  const sub = sel({dist:1});
   const cnt = {}; sub.forEach(r=>cnt[r.d]=(cnt[r.d]||0)+1);
   const arr = Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10), mx = arr.length?arr[0][1]:1;
   $('topTitle').textContent = 'Principales distritos / ciudades' + (S.mes?' · '+mLong(S.mes):'');
-  $('top').innerHTML = arr.map(([k,v])=>`<div class="hb" data-d="${esc(k)}"><div class="lb">${esc(k)}</div><div class="tr"><div style="width:${v/mx*100}%"></div></div><div class="v">${v}</div></div>`).join('') || '<div class="foot">Sin datos</div>';
-  document.querySelectorAll('#top .hb').forEach(h=>h.onclick=()=>{S.dist = S.dist===h.dataset.d?'':h.dataset.d; $('fDist').value=S.dist; S.lim=80; draw();});
+  $('top').innerHTML = arr.map(([k,v])=>`<div class="hb ${S.dist===k?'sel':''}" data-d="${esc(k)}"><div class="lb">${esc(k)}</div><div class="tr"><div style="width:${v/mx*100}%"></div></div><div class="v">${v}</div></div>`).join('') || '<div class="foot">Sin datos</div>';
+  document.querySelectorAll('#top .hb').forEach(h=>h.onclick=()=>{S.dist = S.dist===h.dataset.d?'':h.dataset.d; S.lim=80; draw();});
+}
+function syncControls(){
+  // distritos disponibles según el resto de filtros (evita combinaciones sin resultados)
+  const avail = [...new Set(sel({dist:1}).map(r=>r.d))].sort((a,b)=>a.localeCompare(b,'es'));
+  if(S.dist && !avail.includes(S.dist)) S.dist='';
+  $('fDist').innerHTML = '<option value="">Todos</option>' + avail.map(d=>`<option value="${esc(d)}"${d===S.dist?' selected':''}>${esc(d)}</option>`).join('');
+  $('fMes').value=S.mes; $('fZona').value=S.zona; $('fEst').value=S.est;
 }
 function list(){
-  const q = S.q.trim().toUpperCase();
-  let rows = REC.filter(r=>(!S.mes||r.m===S.mes)&&(!S.zona||r.z===S.zona)&&(!S.dist||r.d===S.dist)&&(!S.est||r.e===S.est)&&(!q||r.n.includes(q)));
+  let rows = sel({});
   rows = rows.slice().sort((a,b)=> b.m.localeCompare(a.m) || a.d.localeCompare(b.d) || a.n.localeCompare(b.n));
-  $('count').textContent = rows.length.toLocaleString()+' tiendas';
+  const ct = rows.length.toLocaleString()+' tiendas';
+  $('count').textContent = ct; $('count2').textContent = ct;
   drawMap(rows);
-  $('tb').innerHTML = rows.slice(0,S.lim).map((r,i)=>`<tr><td style="color:var(--text3)">${i+1}</td><td class="nm">${esc(r.n)}</td><td>${esc(r.d)}</td><td><span class="badge z-${r.z}">${ZON[r.z]}</span></td><td class="${HOT.includes(r.m)?'hotm':''}">${mLong(r.m)}</td><td><span class="badge e-${r.e}">${EST[r.e]}</span></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:24px">Sin resultados con estos filtros</td></tr>';
+  $('tb').innerHTML = rows.slice(0,S.lim).map((r,i)=>`<tr><td style="color:var(--text3)">${i+1}</td><td class="nm">${esc(r.n)}</td><td>${esc(r.d)}</td><td><span class="badge z-${r.z}">${ZON[r.z]}</span></td><td class="${HOT.includes(r.m)?'hotm':''}">${mLong(r.m)}</td><td><span class="badge e-${r.e}">${EST[r.e]}</span></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:22px">Sin resultados con estos filtros</td></tr>';
   const rest = rows.length - S.lim;
   $('more').style.display = rest>0?'':'none'; $('more').textContent = `Ver más (${rest} restantes)`;
   return rows;
@@ -265,30 +287,29 @@ function drawMap(rows){
     m.addTo(LAYER);
   });
   $('mapInfo').textContent = pts.length.toLocaleString()+' tiendas en el mapa'+(sin?` · ${sin} sin coordenadas en el reporte`:'');
+  if(!pts.length) return;
   if(pts.length){
     const b = L.latLngBounds(pts.map(r=>[r.la,r.lo]));
     if(FIRST){ MAP.setView([-9.5,-75.5],5); FIRST=false; } else MAP.fitBounds(b.pad(0.15),{maxZoom:13});
   }
 }
-function draw(){ chart(); side(); list(); }
+function draw(){ syncControls(); kpis(); chart(); side(); list(); }
 function init(){
   $('fMes').innerHTML = '<option value="">Todos</option>' + MESES.slice().reverse().map(m=>`<option value="${m}">${mLong(m)}</option>`).join('');
-  $('fDist').innerHTML = '<option value="">Todos</option>' + [...new Set(REC.map(r=>r.d))].sort().map(d=>`<option>${esc(d)}</option>`).join('');
   $('fMes').onchange = e=>{S.mes=e.target.value;S.lim=80;draw()};
   $('fZona').onchange = e=>{S.zona=e.target.value;S.lim=80;draw()};
   $('fDist').onchange = e=>{S.dist=e.target.value;S.lim=80;draw()};
   $('fEst').onchange = e=>{S.est=e.target.value;S.lim=80;draw()};
-  $('fQ').oninput = e=>{S.q=e.target.value;S.lim=80;list()};
+  $('fQ').oninput = e=>{S.q=e.target.value;S.lim=80;draw()};
   $('more').onclick = ()=>{S.lim+=200;list()};
-  $('reset').onclick = ()=>{Object.assign(S,{mes:'',zona:'',dist:'',est:'',q:'',lim:80});['fMes','fZona','fDist','fEst','fQ'].forEach(i=>$(i).value='');draw()};
+  $('reset').onclick = ()=>{Object.assign(S,{mes:'',zona:'',dist:'',est:'',q:'',lim:80});$('fQ').value='';draw()};
   $('csv').onclick = ()=>{
-    const q = S.q.trim().toUpperCase();
-    const rows = REC.filter(r=>(!S.mes||r.m===S.mes)&&(!S.zona||r.z===S.zona)&&(!S.dist||r.d===S.dist)&&(!S.est||r.e===S.est)&&(!q||r.n.includes(q))).sort((a,b)=>b.m.localeCompare(a.m)||a.d.localeCompare(b.d)||a.n.localeCompare(b.n));
+    const rows = sel({}).sort((a,b)=>b.m.localeCompare(a.m)||a.d.localeCompare(b.d)||a.n.localeCompare(b.n));
     const csv = ['Tienda;Distrito / ciudad;Zona;Mes;Estado'].concat(rows.map(r=>[r.n,r.d,ZON[r.z],mLong(r.m),EST[r.e]].join(';'))).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'})); a.download = 'nuevas_aperturas_tambo_2026.csv'; a.click();
   };
   $('foot').innerHTML = `Fuente: Reporte de Aperturas Tambo (cuenta) · datos al ${CORTE}. El mes corresponde a la fecha registrada por la cuenta para la tienda nueva; los meses recientes incluyen tiendas <b>programadas</b> con fecha posterior al corte. Se excluyen 3 tiendas desestimadas por Tambo. “Efectiva” = tienda ya implementada por la cuenta; “No efectiva” = se visitó pero no se pudo implementar (motivo en la tabla de casos no efectivos).`;
-  kpis(); noef(); initMap(); draw();
+  noef(); initMap(); draw();
 }
 init();
 </script>
