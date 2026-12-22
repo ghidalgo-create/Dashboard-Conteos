@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuevas Aperturas Tambo — TT Audit</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1a2340;--gold:#e8b84b;--bg:#f4f6fa;--border:#e2e6ef;--text:#1a2340;--text2:#4a5568;--text3:#8a94a6;
+--green:#27ae60;--green-bg:#e8f8f0;--red:#e74c3c;--red-bg:#fdf0ee;--grey:#cfd5e1;--amber:#d97706;--amber-bg:#fff8e6;--blue:#2563eb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:14px;min-height:100vh}
+.header{background:var(--navy);padding:0 32px;display:flex;align-items:center;border-bottom:3px solid var(--gold);height:60px}
+.header-logo{background:#fff;color:var(--navy);font-weight:700;font-size:13px;padding:10px 18px;letter-spacing:.5px;border-radius:4px}
+.header-divider{width:1px;height:40px;background:rgba(255,255,255,.15);margin:0 24px}
+.header-title h1{font-size:17px;font-weight:700;color:#fff}.header-title h1 span{color:var(--gold)}
+.header-title p{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px}
+.tt-tabs{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:4px;height:44px;overflow-x:auto}
+.tt-tab{display:flex;align-items:center;gap:6px;padding:0 12px;height:44px;font-size:12px;font-weight:500;color:var(--text3);border-bottom:3px solid transparent;text-decoration:none;white-space:nowrap}
+.tt-tab:hover{color:var(--navy)}.tt-tab.active{color:var(--gold);border-bottom-color:var(--gold);font-weight:700}
+.live-tag{background:#e8f5e9;color:#2e7d32;font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px}
+.main{padding:22px 32px;display:flex;flex-direction:column;gap:18px;max-width:1500px;margin:0 auto}
+.sec-hdr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--text3);display:flex;align-items:center;gap:8px}
+.sec-hdr::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.sec-hdr::after{content:'';flex:1;height:1px;background:var(--border)}
+.sec-note{font-size:11px;color:var(--text3);margin-top:-8px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;border-top:3px solid var(--c,var(--navy))}
+.kpi b{display:block;font-size:28px;line-height:1.05}.kpi i{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--text2);margin-top:4px}
+.kpi small{font-size:11px;color:var(--text3)}
+.kpi.hl{background:linear-gradient(135deg,#fffaf0,#fff);border-color:#f0d9a0}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.card-title{font-size:12px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.card-title::before{content:'●';color:var(--gold);font-size:10px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.chart{display:flex;align-items:flex-end;gap:10px;height:230px;padding:22px 4px 0;position:relative}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer;position:relative;border-radius:8px;padding:0 2px}
+.col:hover{background:#f6f8fc}
+.col.sel{background:#eef2fb;box-shadow:inset 0 0 0 1.5px var(--navy)}
+.col.hot{background:#fff8e6}
+.col.hot.sel{background:#fff1cc;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.stk{width:70%;max-width:44px;display:flex;flex-direction:column-reverse;border-radius:5px 5px 0 0;overflow:hidden}
+.stk div{width:100%}
+.tot{font-size:11.5px;font-weight:700;margin-bottom:3px}
+.mlab{font-size:10.5px;color:var(--text3);margin-top:6px;font-weight:600;white-space:nowrap}
+.col.hot .mlab{color:var(--amber)}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--text2);flex-wrap:wrap;margin-top:14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.hb{display:grid;grid-template-columns:minmax(110px,40%) 1fr 34px;gap:8px;align-items:center;font-size:11.5px;padding:4px 0;cursor:pointer}
+.hb:hover .lb{color:var(--navy);font-weight:600}
+.hb .lb{color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .tr{height:8px;background:#f0f2f5;border-radius:4px;overflow:hidden}
+.hb .tr>div{height:100%;background:var(--navy);border-radius:4px}
+.hb .v{font-weight:700;text-align:right}
+.zone{display:flex;gap:10px;margin-bottom:14px}
+.zbox{flex:1;border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer}
+.zbox:hover{border-color:var(--navy)}.zbox.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(232,184,75,.3)}
+.zbox b{display:block;font-size:22px}.zbox span{font-size:11px;color:var(--text3)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.fld{display:flex;flex-direction:column;gap:3px}
+.fld span{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px}
+.fld select,.fld input{padding:7px 10px;border:1.5px solid var(--border);border-radius:6px;font:12px 'Inter',sans-serif;background:#fff;color:var(--text);min-width:150px;outline:none}
+.fld select:focus,.fld input:focus{border-color:var(--navy)}
+.link{background:none;border:none;color:var(--blue);font:600 12px 'Inter',sans-serif;cursor:pointer;padding:8px 4px}
+.btn{padding:7px 14px;border-radius:6px;border:1.5px solid var(--green);background:var(--green);color:#fff;font:600 12px 'Inter',sans-serif;cursor:pointer}
+.btn:hover{background:#219a52}
+.tw{overflow:auto;max-height:560px;border:1px solid var(--border);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#f8f9fb;color:var(--text3);padding:8px 10px;text-align:left;font-weight:600;font-size:10px;text-transform:uppercase;border-bottom:2px solid var(--border);position:sticky;top:0;white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid #f1f3f6}
+tr:hover td{background:#f8faff}
+.nm{font-weight:600}
+.badge{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:10px;font-weight:600;white-space:nowrap}
+.e-C{background:var(--green-bg);color:#1e8449}.e-P{background:var(--amber-bg);color:var(--amber)}.e-N{background:var(--red-bg);color:var(--red)}
+.z-L{background:#e8eefc;color:#1d4ed8}.z-P{background:#f3e8fc;color:#7e22ce}
+.hotm{font-weight:700;color:var(--amber)}
+.more{display:block;margin:12px auto 0}
+.foot{font-size:11px;color:var(--text3);line-height:1.6}
+@media(max-width:1000px){.main{padding:16px}.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.header{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-logo">TT AUDIT</div><div class="header-divider"></div>
+  <div class="header-title"><h1>Nuevas <span>Aperturas</span> Tambo</h1><p>Tiendas nuevas del año · BAT Perú · 2026</p></div>
+</div>
+<div class="tt-tabs">
+  <a class="tt-tab" href="index.html">🏠 Inicio</a>
+  <a class="tt-tab" href="index.html">📦 Conteos <span class="live-tag">LIVE</span></a>
+  <a class="tt-tab" href="ots.html">📋 Consolidado de OTs <span class="live-tag">LIVE</span></a>
+  <a class="tt-tab" href="conectados.html">🔗 Conectados <span class="live-tag">LIVE</span></a>
+  <a class="tt-tab" href="quiebres.html">⚠️ Quiebres <span class="live-tag">LIVE</span></a>
+  <a class="tt-tab" href="semaforos.html">🚦 Semáforos <span class="live-tag">LIVE</span></a>
+  <a class="tt-tab active" href="aperturas.html">🆕 Aperturas</a>
+  <a class="tt-tab" href="hardware.html">🖥️ Base Hardware</a>
+  <a class="tt-tab" href="materiales.html">🧩 Materiales</a>
+</div>
+<div class="main">
+  <div class="sec-hdr">Resumen de aperturas 2026</div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="sec-hdr">Aperturas por mes</div>
+  <div class="sec-note">Clic en un mes para filtrar el listado. Los meses de mayor movimiento reciente (noviembre y diciembre) aparecen resaltados.</div>
+  <div class="two">
+    <div class="card">
+      <div class="card-title">Tiendas nuevas por mes</div>
+      <div class="chart" id="chart"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--green)"></i>Efectiva</span>
+        <span><i class="dot" style="background:#f0b34a"></i>Programada</span>
+        <span><i class="dot" style="background:var(--red)"></i>No efectiva</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Dónde se abrieron</div>
+      <div class="zone" id="zone"></div>
+      <div class="card-title" style="margin-top:6px" id="topTitle">Principales distritos / ciudades</div>
+      <div id="top"></div>
+    </div>
+  </div>
+
+  <div class="sec-hdr">Listado de nuevas aperturas</div>
+  <div class="card">
+    <div class="filters">
+      <label class="fld"><span>Mes</span><select id="fMes"></select></label>
+      <label class="fld"><span>Zona</span><select id="fZona"><option value="">Todas</option><option value="L">Lima</option><option value="P">Provincias</option></select></label>
+      <label class="fld"><span>Distrito / ciudad</span><select id="fDist"></select></label>
+      <label class="fld"><span>Estado</span><select id="fEst"><option value="">Todos</option><option value="C">Efectiva</option><option value="P">Programada</option><option value="N">No efectiva</option></select></label>
+      <label class="fld"><span>Buscar tienda</span><input id="fQ" placeholder="Nombre de la tienda"></label>
+      <button class="link" id="reset">↺ Limpiar</button>
+      <span style="flex:1"></span>
+      <span id="count" style="font-size:12px;color:var(--text2);font-weight:600"></span>
+      <button class="btn" id="csv">⬇ Descargar listado (CSV)</button>
+    </div>
+    <div class="tw"><table><thead><tr><th>#</th><th>Tienda</th><th>Distrito / ciudad</th><th>Zona</th><th>Mes</th><th>Estado</th><th>Motivo (no efectivas)</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <button class="btn more" id="more" style="display:none;background:#fff;color:var(--navy);border-color:var(--border)"></button>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+const REC = [{"n":"ANGAMOS-C1","d":"San Borja","z":"L","m":"2026-01","e":"C"},{"n":"ARENALES C2","d":"San Isidro","z":"L","m":"2026-01","e":"C"},{"n":"ARENALES-C10","d":"Cercado de Lima","z":"L","m":"2026-01","e":"C"},{"n":"ARICA-C6-BRENA","d":"Breña","z":"L","m":"2026-01","e":"C"},{"n":"CARAPONGO","d":"Lurigancho","z":"L","m":"2026-01","e":"C"},{"n":"COMBATEDEANGAMOS2-SURCO","d":"Santiago de Surco","z":"L","m":"2026-01","e":"N","o":"Tienda sin espacio para instalar la cigarrera (se revisitó el punto)"},{"n":"FAUCETT- C2","d":"San Miguel","z":"L","m":"2026-01","e":"C"},{"n":"JPRADO-C10","d":"La Victoria","z":"L","m":"2026-01","e":"C"},{"n":"LARCO-C8","d":"Miraflores","z":"L","m":"2026-01","e":"C"},{"n":"LIMA VMT","d":"Villa Maria del Triunfo","z":"L","m":"2026-01","e":"C"},{"n":"M-BASTIDAS2-VES","d":"Villa el Salvador","z":"L","m":"2026-01","e":"C"},{"n":"ORBEGOSO C1 TRUJILLO","d":"Trujillo","z":"P","m":"2026-01","e":"C"},{"n":"PROCERES-C17-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-01","e":"C"},{"n":"SANMARTIN-C12-ICA","d":"Ica","z":"P","m":"2026-01","e":"C"},{"n":"SCHREIBER-C1","d":"San Isidro","z":"L","m":"2026-01","e":"C"},{"n":"TUPACAMARU-C1-SJM","d":"San Juan de Miraflores","z":"L","m":"2026-01","e":"C"},{"n":"ALISOS-C15-SMP","d":"San Martin de Porres","z":"L","m":"2026-02","e":"C"},{"n":"DEFENSORES-C5-CHORRILLOS","d":"Chorrillos","z":"L","m":"2026-02","e":"C"},{"n":"JPRADO C61","d":"La Molina","z":"L","m":"2026-02","e":"C"},{"n":"LIMA-C17-VMT","d":"Villa Maria del Triunfo","z":"L","m":"2026-02","e":"C"},{"n":"MARIATEGUI C16 -ATE","d":"Ate","z":"L","m":"2026-02","e":"C"},{"n":"MARQUEZ-C8-JESUSMARIA","d":"Jesus Maria","z":"L","m":"2026-02","e":"C"},{"n":"PETIT-C45","d":"Miraflores","z":"L","m":"2026-02","e":"C"},{"n":"ANTISUYO C4 - INDEPENDENCIA","d":"Independencia","z":"L","m":"2026-03","e":"C"},{"n":"JPRADO- C15 - LAVICTORIA","d":"La Victoria","z":"L","m":"2026-03","e":"C"},{"n":"MONTEGRANDE-C1-SURCO","d":"Santiago de Surco","z":"L","m":"2026-03","e":"C"},{"n":"TACNA-C5-SANMIGUEL","d":"San Miguel","z":"L","m":"2026-03","e":"C"},{"n":"UNGER-C72-SMP","d":"San Martin de Porres","z":"L","m":"2026-03","e":"C"},{"n":"13DEENERO-C21-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-04","e":"C"},{"n":"ALAMOS2-SJM","d":"San Juan de Miraflores","z":"L","m":"2026-04","e":"C"},{"n":"ALISOS-C6-LOSOLIVOS","d":"Los Olivos","z":"L","m":"2026-04","e":"C"},{"n":"ALLENDE-C1-SURCO","d":"Santiago de Surco","z":"L","m":"2026-04","e":"C"},{"n":"ANCASH-C26-ELAGUSTINO","d":"El Agustino","z":"L","m":"2026-04","e":"C"},{"n":"ARRIBAPERU-C13-VES","d":"Villa el Salvador","z":"L","m":"2026-04","e":"C"},{"n":"AVIACION-C23-SANBORJA","d":"San Borja","z":"L","m":"2026-04","e":"C"},{"n":"BENAVIDES-C13-MIRAFLORES","d":"Miraflores","z":"L","m":"2026-04","e":"C"},{"n":"BERTELLO-C8-CERCADO","d":"Cercado de Lima","z":"L","m":"2026-04","e":"C"},{"n":"BOLIVAR-C9","d":"Pueblo Libre","z":"L","m":"2026-04","e":"C"},{"n":"BORGONO-C1-TRUJILLO","d":"Trujillo","z":"P","m":"2026-04","e":"C"},{"n":"BOSQUEHUANCA - EL AGUSTINO","d":"El Agustino","z":"L","m":"2026-04","e":"C"},{"n":"CAHUIDE-C10-LAPERLA","d":"La Perla","z":"L","m":"2026-04","e":"C"},{"n":"CANEVARO-C6-LINCE","d":"Lince","z":"L","m":"2026-04","e":"C"},{"n":"CANTOGRANDE-C26-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-04","e":"C"},{"n":"CARRANZA-C5-CERCADO","d":"Cercado de Lima","z":"L","m":"2026-04","e":"C"},{"n":"CARRANZA-C5-SJM","d":"San Juan de Miraflores","z":"L","m":"2026-04","e":"C"},{"n":"CHACHAPOYAS-C2-CALLAO","d":"Callao","z":"L","m":"2026-04","e":"C"},{"n":"CHIMPU-OCLLO-C10","d":"Carabayllo","z":"L","m":"2026-04","e":"C"},{"n":"CIRCUNVALACION-C4-SURCO","d":"Santiago de Surco","z":"L","m":"2026-04","e":"C"},{"n":"COLONIAL-C31-CERCADO","d":"Cercado de Lima","z":"L","m":"2026-04","e":"C"},{"n":"CONSTELACIÓN SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-04","e":"C"},{"n":"CONTISUYO-C2-INDEPENDENCIA","d":"Independencia","z":"L","m":"2026-04","e":"C"},{"n":"DELAIRE-C7-LAVICTORIA","d":"La Victoria","z":"L","m":"2026-04","e":"C"},{"n":"EL PARQUE C3-SURCO","d":"Santiago de Surco","z":"L","m":"2026-04","e":"C"},{"n":"FLORES-C19-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-04","e":"C"},{"n":"GARCIA-C7-BARRANCO","d":"Barranco","z":"L","m":"2026-04","e":"C"},{"n":"GIUFUENTE-C2-COMAS","d":"Comas","z":"L","m":"2026-04","e":"C"},{"n":"GRAU-C15-BELLAVISTA","d":"Bellavista","z":"L","m":"2026-04","e":"C"},{"n":"GRIFOARGENTINA-C8-CERCADO","d":"Cercado de Lima","z":"L","m":"2026-04","e":"C"},{"n":"GRIFOAYLLON-ATE","d":"Ate","z":"L","m":"2026-04","e":"C"},{"n":"HAYADELATORRE-C4-LAPERLA","d":"La Perla","z":"L","m":"2026-04","e":"C"},{"n":"HEROES-C8-SJM","d":"San Juan de Miraflores","z":"L","m":"2026-04","e":"C"},{"n":"JGALVEZ C8 - LA VICTORIA","d":"La Victoria","z":"L","m":"2026-04","e":"C"},{"n":"JOSESACO-CARABAYLLO","d":"Carabayllo","z":"L","m":"2026-04","e":"C"},{"n":"LASACACIAS-PUENTEPIEDRA","d":"Puente Piedra","z":"L","m":"2026-04","e":"C"},{"n":"LIMA-C6-ICA","d":"Ica","z":"P","m":"2026-04","e":"C"},{"n":"LOSCHANCAS-C2-SANTAANITA","d":"Santa Anita","z":"L","m":"2026-04","e":"C"},{"n":"LOSINCAS-C4-COMAS","d":"Comas","z":"L","m":"2026-04","e":"C"},{"n":"LOSLAURELES-C1-SURCO","d":"Santiago de Surco","z":"L","m":"2026-04","e":"C"},{"n":"MALA2","d":"Mala","z":"L","m":"2026-04","e":"C"},{"n":"MANUELVERA-C6-TRUJILLO","d":"Trujillo","z":"P","m":"2026-04","e":"C"},{"n":"MARIATEGUI-C13-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-04","e":"C"},{"n":"MENDIOLA-C78-LOSOLIVOS","d":"Los Olivos","z":"L","m":"2026-04","e":"C"},{"n":"MEXICO-C12-LAVICTORIA","d":"La Victoria","z":"L","m":"2026-04","e":"C"},{"n":"PERU-C47-CALLAO","d":"Callao","z":"L","m":"2026-04","e":"C"},{"n":"PROCERES-C18-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-04","e":"C"},{"n":"QUECHUAS-C4-ATE","d":"Ate","z":"L","m":"2026-04","e":"C"},{"n":"TUPACAMARU-C73-COMAS","d":"Comas","z":"L","m":"2026-04","e":"C"},{"n":"UNGER-C38-INDEPENDENCIA","d":"Independencia","z":"L","m":"2026-04","e":"C"},{"n":"UNIVERSITARIA-C6-SANMIGUEL","d":"San Miguel","z":"L","m":"2026-04","e":"C"},{"n":"VILLAVERDE-C3-SMP","d":"San Martin de Porres","z":"L","m":"2026-04","e":"C"},{"n":"ALDEBARAN-C5-SURCO","d":"Santiago de Surco","z":"L","m":"2026-05","e":"C"},{"n":"ALVARINO-C8-COMAS","d":"Comas","z":"L","m":"2026-05","e":"C"},{"n":"ANGAMOS-C26-SURQUILLO","d":"Surquillo","z":"L","m":"2026-05","e":"C"},{"n":"BALAGUER-C1-CHOSICA","d":"Lurigancho","z":"L","m":"2026-05","e":"C"},{"n":"BRASIL-C20-JESUSMARIA","d":"Jesus Maria","z":"L","m":"2026-05","e":"C"},{"n":"CARABAYLLO-C9-COMAS","d":"Comas","z":"L","m":"2026-05","e":"C"},{"n":"JARDINES-C11-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-05","e":"C"},{"n":"LEONCIOPRADO-C11-MAGDALENA","d":"Magdalena del Mar","z":"L","m":"2026-05","e":"C"},{"n":"MAGNOLIAS-C1-CALLAO","d":"Callao","z":"L","m":"2026-05","e":"C"},{"n":"MARIAREICHE2-VES","d":"Villa el Salvador","z":"L","m":"2026-05","e":"C"},{"n":"MERCADERES-C1-AREQUIPA","d":"Arequipa","z":"P","m":"2026-05","e":"C"},{"n":"PRINCIPAL C4-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-05","e":"C"},{"n":"SALAVERRY-C18-JESUSMARIA","d":"Jesus Maria","z":"L","m":"2026-05","e":"C"},{"n":"TUPACAMARU-C33-COMAS","d":"Comas","z":"L","m":"2026-05","e":"C"},{"n":"UNGER-C7-SMP","d":"San Martin de Porres","z":"L","m":"2026-05","e":"C"},{"n":"AMAUTA-SJM","d":"San Juan de Miraflores","z":"L","m":"2026-06","e":"C"},{"n":"AMPLIACION-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-06","e":"C"},{"n":"BENAVIDES-C53-BELLAVISTA","d":"Bellavista","z":"L","m":"2026-06","e":"C"},{"n":"CHIMPU-OCLLO-C8","d":"Carabayllo","z":"L","m":"2026-06","e":"C"},{"n":"FERMINTANGUIS-C3-PISCO","d":"Pisco","z":"P","m":"2026-06","e":"C"},{"n":"HOSPITALNAVAL-CALLAO","d":"Callao","z":"L","m":"2026-06","e":"C"},{"n":"LARCO-C1-TRUJILLO","d":"Trujillo","z":"P","m":"2026-06","e":"C"},{"n":"MARIATEGUI C2- CARABAYLLO","d":"Carabayllo","z":"L","m":"2026-06","e":"C"},{"n":"NACIONESUNIDAS-NUEVOCHIMBOTE","d":"Nuevo Chimbote","z":"P","m":"2026-06","e":"C"},{"n":"RETABLO-C13-COMAS","d":"Comas","z":"L","m":"2026-06","e":"C"},{"n":"REVOLUCION3-VES","d":"Villa el Salvador","z":"L","m":"2026-06","e":"C"},{"n":"SALAVERRY-C9-CHICLAYO","d":"Chiclayo","z":"P","m":"2026-06","e":"C"},{"n":"SANCHEZCERRO-C16-JESUSMARIA","d":"Jesus Maria","z":"L","m":"2026-06","e":"C"},{"n":"TUPACAMARU C85-COMAS","d":"Comas","z":"L","m":"2026-06","e":"C"},{"n":"TUSILAGOS-C3-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-06","e":"C"},{"n":"UGARTE-C14-BRENA","d":"Breña","z":"L","m":"2026-06","e":"C"},{"n":"VALDERRAMA-C1-RIMAC","d":"Rimac","z":"L","m":"2026-06","e":"C"},{"n":"VALLEJO-C13-TRUJILLO","d":"Trujillo","z":"P","m":"2026-06","e":"C"},{"n":"1DEMAYO-C4-CDL","d":"Carmen de la Legua","z":"L","m":"2026-07","e":"C"},{"n":"BATALLADEAYACUCHO-C1-SURCO","d":"Santiago de Surco","z":"L","m":"2026-07","e":"C"},{"n":"BENAVIDES-C18-MIRAFLORES","d":"Miraflores","z":"L","m":"2026-07","e":"C"},{"n":"BILLINGHURST-C10-SJM","d":"San Juan de Miraflores","z":"L","m":"2026-07","e":"C"},{"n":"BOSQUE-C4-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-07","e":"C"},{"n":"EJERCITO-C11-MIRAFLORES","d":"Miraflores","z":"L","m":"2026-07","e":"C"},{"n":"FAMESA-PUENTEPIEDRA","d":"Puente Piedra","z":"L","m":"2026-07","e":"C"},{"n":"FAUCETT-C5-CDL","d":"Carmen de la Legua","z":"L","m":"2026-07","e":"C"},{"n":"GUIFUENTE-C6-COMAS","d":"Comas","z":"L","m":"2026-07","e":"C"},{"n":"HONDURAS-C3-COMAS","d":"Comas","z":"L","m":"2026-07","e":"C"},{"n":"HUACHO2","d":"Huacho","z":"P","m":"2026-07","e":"C"},{"n":"JALIAGA-C4-MAGDALENA","d":"Magdalena del Mar","z":"L","m":"2026-07","e":"C"},{"n":"JARDINESESTE C5 - SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-07","e":"C"},{"n":"LADERASDECHILLON-PUENTEPIEDRA","d":"Puente Piedra","z":"L","m":"2026-07","e":"C"},{"n":"LARCO-C3-TRUJILLO","d":"Trujillo","z":"P","m":"2026-07","e":"C"},{"n":"LIBERTAD C23 - SAN MIGUEL","d":"San Miguel","z":"L","m":"2026-07","e":"C"},{"n":"MENDIOLA-C9-SMP","d":"San Martin de Porres","z":"L","m":"2026-07","e":"C"},{"n":"MODELO-C7-VES","d":"Villa el Salvador","z":"L","m":"2026-07","e":"C"},{"n":"ROSALUZ-PUENTEPIEDRA","d":"Puente Piedra","z":"L","m":"2026-07","e":"C"},{"n":"SANBORJANORTE-C12","d":"San Borja","z":"L","m":"2026-07","e":"C"},{"n":"SANJOSE-SMP","d":"San Martin de Porres","z":"L","m":"2026-07","e":"C"},{"n":"SANTALUISA-CARABAYLLO","d":"Carabayllo","z":"L","m":"2026-07","e":"C"},{"n":"TRUJILLO-C3-CHEPEN","d":"Chepen","z":"P","m":"2026-07","e":"C"},{"n":"ARAMBURU-C2-SANISIDRO","d":"San Isidro","z":"L","m":"2026-08","e":"C"},{"n":"CANEVARO-C6-SJM","d":"San Juan de Miraflores","z":"L","m":"2026-08","e":"C"},{"n":"IZAGUIRRE-SMP","d":"San Martin de Porres","z":"L","m":"2026-08","e":"C"},{"n":"JPRADO-C70-LAMOLINA","d":"La Molina","z":"L","m":"2026-08","e":"C"},{"n":"MANUELPRADO-CARABAYLLO","d":"Carabayllo","z":"L","m":"2026-08","e":"C"},{"n":"MARIANIEVES-AREQUIPA","d":"Arequipa","z":"P","m":"2026-08","e":"C"},{"n":"ORMENO-CASMA","d":"Casma","z":"P","m":"2026-08","e":"C"},{"n":"PANAMERICANANORTE-NUEVOCHIMBOTE","d":"Nuevo Chimbote","z":"P","m":"2026-08","e":"C"},{"n":"PETIT-C23-LINCE","d":"Lince","z":"L","m":"2026-08","e":"C"},{"n":"PUENTELLANOS-ATE","d":"Ate","z":"L","m":"2026-08","e":"C"},{"n":"PUMACAHUA-C1-AREQUIPA","d":"Arequipa","z":"P","m":"2026-08","e":"C"},{"n":"SAENZPENA-C10-BELLAVISTA","d":"Bellavista","z":"L","m":"2026-08","e":"C"},{"n":"SANFELIPE-C8-JESUSMARIA","d":"Jesus Maria","z":"L","m":"2026-08","e":"C"},{"n":"TUPACAMARU-C1-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-08","e":"C"},{"n":"28DEJULIO-C3-JESUSMARIA","d":"Jesus Maria","z":"L","m":"2026-09","e":"C"},{"n":"A-GAMARRA2-LOSOLIVOS","d":"Los Olivos","z":"L","m":"2026-09","e":"C"},{"n":"AVENIDA1-ATE","d":"Ate","z":"L","m":"2026-09","e":"C"},{"n":"BAYOVAR2-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-09","e":"C"},{"n":"BUNGAVILLA-C1-SURCO","d":"Santiago de Surco","z":"L","m":"2026-09","e":"C"},{"n":"CANADA-CALLAO","d":"Callao","z":"L","m":"2026-09","e":"C"},{"n":"CASTILLA-C9-LAMBAYEQUE","d":"Lambayeque","z":"P","m":"2026-09","e":"C"},{"n":"DANTE C6-SURQUILLO","d":"Surquillo","z":"L","m":"2026-09","e":"C"},{"n":"DINTHILAC-C1-SANMIGUEL","d":"San Miguel","z":"L","m":"2026-09","e":"C"},{"n":"ESTACION-VES","d":"Villa el Salvador","z":"L","m":"2026-09","e":"C"},{"n":"ESTACIÓNPUMACAHUA-VMT","d":"Villa Maria del Triunfo","z":"L","m":"2026-09","e":"C"},{"n":"FERRENAFE-LAMBAYEQUE","d":"Ferrañafe","z":"P","m":"2026-09","e":"C"},{"n":"GRIFO-AMERICANORTE-TRUJILLO","d":"Trujillo","z":"P","m":"2026-09","e":"C"},{"n":"GRIFOBOLIVAR-VES","d":"Villa el Salvador","z":"L","m":"2026-09","e":"C"},{"n":"LAMARINA-C1-CHICLAYO","d":"Chiclayo","z":"P","m":"2026-09","e":"C"},{"n":"MARSANO-C21-MIRAFLORES","d":"Miraflores","z":"L","m":"2026-09","e":"C"},{"n":"PAULPOBLET-PACHACAMAC","d":"Pachacamac","z":"L","m":"2026-09","e":"C"},{"n":"PRINCIPAL-CHORRILLOS","d":"Chorrillos","z":"L","m":"2026-09","e":"C"},{"n":"SALAVERRY-AREQUIPA","d":"Arequipa","z":"P","m":"2026-09","e":"C"},{"n":"SAN FELIPE C6-COMAS","d":"Comas","z":"L","m":"2026-09","e":"C"},{"n":"SAN MARTIN-PUENTE PIEDRA","d":"Puente Piedra","z":"L","m":"2026-09","e":"C"},{"n":"SANTA ROSA-PUENTE PIEDRA","d":"Puente Piedra","z":"L","m":"2026-09","e":"C"},{"n":"SNMARCOS-CERCADO","d":"Cercado de Lima","z":"L","m":"2026-09","e":"C"},{"n":"TANTAMAYO-C6-SMP","d":"San Martin de Porres","z":"L","m":"2026-09","e":"C"},{"n":"TELLO-LURIN","d":"Lurin","z":"L","m":"2026-09","e":"C"},{"n":"UNIVERSITARIA-C57-COMAS","d":"Comas","z":"L","m":"2026-09","e":"C"},{"n":"⁠POMABAMBA-C12-LOSOLIVOS","d":"Los Olivos","z":"L","m":"2026-09","e":"C"},{"n":"ALEJANDROIGLESIAS-C6-CHORRILLOS","d":"Chorrillos","z":"L","m":"2026-10","e":"C"},{"n":"AREQUIPA-C21-LINCE","d":"Lince","z":"L","m":"2026-10","e":"C"},{"n":"BELAUNDE-C1-COMAS","d":"Comas","z":"L","m":"2026-10","e":"C"},{"n":"BRASIL-C7-JESUMARIA","d":"Jesus Maria","z":"L","m":"2026-10","e":"C"},{"n":"BUENOS AIRES-NUEVOCHIMBOTE","d":"Nuevo Chimbote","z":"P","m":"2026-10","e":"C"},{"n":"DOMINICOS-C3-SMP","d":"San Martin de Porres","z":"L","m":"2026-10","e":"C"},{"n":"ELOLIVAR-C13-CALLAO","d":"Callao","z":"L","m":"2026-10","e":"C"},{"n":"GARZON-C6-JESUSMARIA","d":"Jesus Maria","z":"L","m":"2026-10","e":"C"},{"n":"GRAU-C2-LALIBERTAD","d":"Paijan","z":"P","m":"2026-10","e":"C"},{"n":"HERMES-C3-ATE","d":"Ate","z":"L","m":"2026-10","e":"C"},{"n":"INCLAN-C8-MIRAFLORES","d":"Miraflores","z":"L","m":"2026-10","e":"C"},{"n":"LADERASDEVILLA-SJM","d":"San Juan de Miraflores","z":"L","m":"2026-10","e":"C"},{"n":"LOSCHASQUIS-SMP","d":"San Martin de Porres","z":"L","m":"2026-10","e":"C"},{"n":"MANCOCAPAC-C9-LAVICTORIA","d":"La Victoria","z":"L","m":"2026-10","e":"C"},{"n":"MARIATEGUI-C2-VMT","d":"Villa Maria del Triunfo","z":"L","m":"2026-10","e":"C"},{"n":"MONTEAGUDO-C1-COMAS","d":"Comas","z":"L","m":"2026-10","e":"C"},{"n":"PACHACUTEC2-VMT","d":"Villa Maria del Triunfo","z":"L","m":"2026-10","e":"C"},{"n":"REVOLUCION4-VES","d":"Villa el Salvador","z":"L","m":"2026-10","e":"C"},{"n":"SAMAME-C1-SURCO","d":"Santiago de Surco","z":"L","m":"2026-10","e":"C"},{"n":"SANTAROSA-C2-LAPERLA","d":"La Perla","z":"L","m":"2026-10","e":"C"},{"n":"SANTAROSA-SMP","d":"San Martin de Porres","z":"L","m":"2026-10","e":"C"},{"n":"SANTODOMINGO-CARABAYLLO","d":"Carabayllo","z":"L","m":"2026-10","e":"C"},{"n":"SEVILLA3-VES","d":"Villa el Salvador","z":"L","m":"2026-10","e":"C"},{"n":"TUPACAMARU-C11-COMAS","d":"Comas","z":"L","m":"2026-10","e":"C"},{"n":"23DESEPTIEMBRE-LOSOLIVOS","d":"Los Olivos","z":"L","m":"2026-11","e":"C"},{"n":"ALAMEDASANMARCOS1-CHORRILLOS","d":"Chorrillos","z":"L","m":"2026-11","e":"C"},{"n":"AMANCAES-RIMAC","d":"Rimac","z":"L","m":"2026-11","e":"C"},{"n":"CHIMU-C10-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-11","e":"C"},{"n":"HUANCHACO-TRUJILLO","d":"Trujillo","z":"P","m":"2026-11","e":"C"},{"n":"ISRAEL-COMAS","d":"Comas","z":"L","m":"2026-11","e":"C"},{"n":"LAMERCED-C3-TRUJILLO","d":"Moche","z":"P","m":"2026-11","e":"C"},{"n":"LASROSAS-LOSOLIVOS","d":"Los Olivos","z":"L","m":"2026-11","e":"C"},{"n":"LEONCIOPRADO-C3-TRUJILLO","d":"Trujillo","z":"P","m":"2026-11","e":"C"},{"n":"MANCORA1-PIURA","d":"Piura","z":"P","m":"2026-11","e":"C"},{"n":"MARIATEGUI-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-11","e":"C"},{"n":"NICOLINI-C2-SMP","d":"San Martin de Porres","z":"L","m":"2026-11","e":"C"},{"n":"PACASMAYO-C46-CALLAO","d":"Callao","z":"L","m":"2026-11","e":"C"},{"n":"PACHACUTEC-C8-ICA","d":"Ica","z":"P","m":"2026-11","e":"C"},{"n":"PACHACUTEC2-VENTANILLA","d":"Ventanilla","z":"L","m":"2026-11","e":"C"},{"n":"PACHACUTEC3-VENTANILLA","d":"Ventanilla","z":"L","m":"2026-11","e":"C"},{"n":"PERU-C29-SMP","d":"San Martin de Porres","z":"L","m":"2026-11","e":"C"},{"n":"ROSATORO-C6-SANLUIS","d":"San Luis","z":"L","m":"2026-11","e":"C"},{"n":"SANTA-ANA-C4-STANITA","d":"Santa Anita","z":"L","m":"2026-11","e":"C"},{"n":"SEPARADORAINDUSTRIAL1-LAMOLINA","d":"La Molina","z":"L","m":"2026-11","e":"C"},{"n":"VALLEJO-ANCON","d":"Ancon","z":"L","m":"2026-11","e":"C"},{"n":"VALLEJO-C1-PIURA","d":"Piura","z":"P","m":"2026-11","e":"C"},{"n":"VIVANCO-C10-PUEBLOLIBRE","d":"Pueblo Libre","z":"L","m":"2026-11","e":"C"},{"n":"ZAVALA-C1-MIRAFLORES","d":"Miraflores","z":"L","m":"2026-11","e":"C"},{"n":"ZELA-C4-LINCE","d":"Lince","z":"L","m":"2026-11","e":"C"},{"n":"ALAMEDASUR-C5-CHORRILLOS","d":"Chorrillos","z":"L","m":"2026-12","e":"C"},{"n":"ALIPIOPONCE-SJM","d":"San Juan de Miraflores","z":"L","m":"2026-12","e":"P"},{"n":"AMANCAES-C8-RIMAC","d":"Rimac","z":"L","m":"2026-12","e":"C"},{"n":"AMAZONAS-C8-MAGDALENA","d":"Magdalena del Mar","z":"L","m":"2026-12","e":"P"},{"n":"ARISTIDESDELCARPIO-C17-CERCADO","d":"Cercado de Lima","z":"L","m":"2026-12","e":"C"},{"n":"BALLESTAS-C3-CHORRILLOS","d":"Chorrillos","z":"L","m":"2026-12","e":"P"},{"n":"BELAUNDE-TUMBES","d":"Tumbes","z":"P","m":"2026-12","e":"C"},{"n":"CENTRAL-2-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-12","e":"P"},{"n":"CENTRAL-3-SJL","d":"San Juan de Lurigancho","z":"L","m":"2026-12","e":"P"},{"n":"CIUDAD-DELPESCADOR-BELLAVISTA","d":"Bellavista","z":"L","m":"2026-12","e":"C"},{"n":"DOLORES-C1-AREQUIPA","d":"Arequipa","z":"P","m":"2026-12","e":"P"},{"n":"DOÑAROSA-SURCO","d":"Santiago de Surco","z":"L","m":"2026-12","e":"P"},{"n":"EBONY-SANBORJA","d":"San Borja","z":"L","m":"2026-12","e":"C"},{"n":"ELSOL-C10-CHORRILOS","d":"Chorrillos","z":"L","m":"2026-12","e":"P"},{"n":"ENMEL-C2-AQP","d":"Arequipa","z":"P","m":"2026-12","e":"P"},{"n":"ENRIQUEPALACIOS-C5-CHIMBOTE","d":"Chimbote","z":"P","m":"2026-12","e":"P"},{"n":"ESCARDO-C7-SANMIGUEL","d":"San Miguel","z":"L","m":"2026-12","e":"P"},{"n":"FONTANA-C11-LAMOLINA","d":"La Molina","z":"L","m":"2026-12","e":"P"},{"n":"GLORIAGRANDE-ATE","d":"Cercado de Lima","z":"L","m":"2026-12","e":"P"},{"n":"GOZZOLI-C4-SANBORJA","d":"San Borja","z":"L","m":"2026-12","e":"P"},{"n":"HUASCAR-C6-TUMBES","d":"Tumbes","z":"P","m":"2026-12","e":"P"},{"n":"HUAYCAN2-ATE","d":"Ate","z":"L","m":"2026-12","e":"C"},{"n":"HUMAY-PISCO","d":"Pisco","z":"P","m":"2026-12","e":"P"},{"n":"JALIAGA-C7-MAGDALENA","d":"Magdalena del Mar","z":"L","m":"2026-12","e":"P"},{"n":"JCMARIATEGUI2-ATE","d":"Ate","z":"L","m":"2026-12","e":"C"},{"n":"JGALVEZ-C5-MIRAFLORES","d":"Cercado de Lima","z":"L","m":"2026-12","e":"P"},{"n":"LASLOMASPLAZA-RIMAC","d":"Rimac","z":"L","m":"2026-12","e":"N","o":"El personal de la tienda no permitió realizar la OT"},{"n":"LIBERTAD-C2-MIRAFLORES","d":"Miraflores","z":"L","m":"2026-12","e":"P"},{"n":"LOSALAMOS-ANCON","d":"Ancon","z":"L","m":"2026-12","e":"P"},{"n":"LOSINCAS-VMT","d":"Villa Maria del Triunfo","z":"L","m":"2026-12","e":"P"},{"n":"MANUELPRADO2-CARABAYLLO","d":"Carabayllo","z":"L","m":"2026-12","e":"C"},{"n":"MARAÑON-C4-LOSOLIVOS","d":"Los Olivos","z":"L","m":"2026-12","e":"P"},{"n":"MARIATEGUI-C7-VMT","d":"Villa Maria del Triunfo","z":"L","m":"2026-12","e":"C"},{"n":"PACIFICO2-NUEVOCHIMBOTE","d":"Nuevo Chimbote","z":"P","m":"2026-12","e":"P"},{"n":"PANAMERICANA-C17-LALIBERTAD","d":"Paijan","z":"P","m":"2026-12","e":"P"},{"n":"PIRANDELLO-C3-SANBORJA","d":"San Borja","z":"L","m":"2026-12","e":"P"},{"n":"PLAZA-AURORA-INDEPENDENCIA","d":"Independencia","z":"L","m":"2026-12","e":"N","o":"Tienda no habilitada para la instalación de activos"},{"n":"PROCERESDEHUANDOY-C77-LOSOLIVOS","d":"Cercado de Lima","z":"L","m":"2026-12","e":"P"},{"n":"SANBORJASUR-C5","d":"San Borja","z":"L","m":"2026-12","e":"P"},{"n":"SANMARTIN-C13-ICA","d":"Ica","z":"P","m":"2026-12","e":"P"},{"n":"SEPARADORAINDUSTRIAL1-VES","d":"Villa el Salvador","z":"L","m":"2026-12","e":"P"},{"n":"SEVILLA4-VES","d":"Villa el Salvador","z":"L","m":"2026-12","e":"P"},{"n":"UNGER-C75-SMP","d":"San Martin de Porres","z":"L","m":"2026-12","e":"P"},{"n":"VIRREYES-C28-ATE","d":"Ate","z":"L","m":"2026-12","e":"C"},{"n":"12DEOCTUBRE-3-SMP","d":"San Martin de Porres","z":"L","m":"2027-01","e":"P"},{"n":"CLUBSC-RIMAC","d":"Rimac","z":"L","m":"2027-01","e":"P"},{"n":"COSTANERA-C2-SANMIGUEL","d":"San Miguel","z":"L","m":"2027-01","e":"P"},{"n":"CRISTOBALDEPERALTA-C8-SURCO","d":"Santiago de Surco","z":"L","m":"2027-01","e":"P"},{"n":"CULTURA-AREQUIPA","d":"Arequipa","z":"P","m":"2027-01","e":"P"},{"n":"DULANTO-C17-PUEBLOLIBRE","d":"Pueblo Libre","z":"L","m":"2027-01","e":"P"},{"n":"LOSOLIVOS-C7-CHACLACAYO","d":"Chaclacayo","z":"L","m":"2027-01","e":"P"},{"n":"ORMENO2-CASMADEENERO","d":"Por confirmar","z":"L","m":"2027-01","e":"P"}];
+const CORTE = '22/12/2026';
+const MN = {'01':'Ene','02':'Feb','03':'Mar','04':'Abr','05':'May','06':'Jun','07':'Jul','08':'Ago','09':'Sep','10':'Oct','11':'Nov','12':'Dic'};
+const MF = {'01':'Enero','02':'Febrero','03':'Marzo','04':'Abril','05':'Mayo','06':'Junio','07':'Julio','08':'Agosto','09':'Setiembre','10':'Octubre','11':'Noviembre','12':'Diciembre'};
+const HOT = ['2026-11','2026-12'];
+const mShort = m => MN[m.slice(5)] + (m.slice(0,4)!=='2026' ? ' '+m.slice(2,4) : '');
+const mLong  = m => MF[m.slice(5)] + ' ' + m.slice(0,4);
+const EST = {C:'Efectiva',P:'Programada',N:'No efectiva'};
+const ZON = {L:'Lima',P:'Provincias'};
+const MESES = [...new Set(REC.map(r=>r.m))].sort();
+const S = {mes:'',zona:'',dist:'',est:'',q:'',lim:80};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function kpis(){
+  const T = REC.length, nd = new Set(REC.map(r=>r.d).filter(d=>d!=='Por confirmar')).size;
+  const hot = REC.filter(r=>HOT.includes(r.m)).length;
+  const lima = REC.filter(r=>r.z==='L').length;
+  const prog = REC.filter(r=>r.e==='P').length;
+  const nov = REC.filter(r=>r.m==='2026-11').length, dic = REC.filter(r=>r.m==='2026-12').length;
+  const items = [
+    ['var(--navy)', T, 'Nuevas aperturas 2026', 'Tambo · enero a diciembre'],
+    ['var(--gold)', hot, 'Nov + Dic 2026', `${Math.round(hot/T*100)}% del año · Nov ${nov} · Dic ${dic}`, 'hl'],
+    ['#1d4ed8', lima, 'En Lima', `${Math.round(lima/T*100)}% · ${T-lima} en provincias`],
+    ['#7e22ce', nd, 'Distritos / ciudades', 'con al menos una apertura'],
+    ['var(--amber)', prog, 'Próximas aperturas', 'programadas a partir del corte']
+  ];
+  $('kpis').innerHTML = items.map(([c,v,l,s,h])=>`<div class="kpi ${h||''}" style="--c:${c}"><b>${v.toLocaleString()}</b><i>${l}</i><small>${s}</small></div>`).join('');
+}
+function chart(){
+  const by = {}; MESES.forEach(m=>by[m]={C:0,P:0,N:0,t:0});
+  REC.forEach(r=>{by[r.m][r.e]++;by[r.m].t++});
+  const max = Math.max(...MESES.map(m=>by[m].t));
+  const H = 150;
+  $('chart').innerHTML = MESES.map(m=>{
+    const b = by[m], h = v => Math.round(v/max*H);
+    return `<div class="col ${HOT.includes(m)?'hot':''} ${S.mes===m?'sel':''}" data-m="${m}" title="${mLong(m)}: ${b.t} tiendas">
+      <div class="tot">${b.t}</div>
+      <div class="stk" style="height:${h(b.t)}px">
+        <div style="height:${h(b.C)}px;background:var(--green)"></div>
+        <div style="height:${h(b.P)}px;background:#f0b34a"></div>
+        <div style="height:${h(b.N)}px;background:var(--red)"></div>
+      </div><div class="mlab">${mShort(m)}</div></div>`;
+  }).join('');
+  document.querySelectorAll('#chart .col').forEach(c=>c.onclick=()=>{S.mes = S.mes===c.dataset.m?'':c.dataset.m; $('fMes').value=S.mes; S.lim=80; draw();});
+}
+function side(){
+  const base = REC.filter(r=>!S.mes||r.m===S.mes);
+  const l = base.filter(r=>r.z==='L').length, p = base.length-l;
+  $('zone').innerHTML = `<div class="zbox ${S.zona==='L'?'sel':''}" data-z="L"><b>${l}</b><span>Lima</span></div><div class="zbox ${S.zona==='P'?'sel':''}" data-z="P"><b>${p}</b><span>Provincias</span></div>`;
+  document.querySelectorAll('#zone .zbox').forEach(z=>z.onclick=()=>{S.zona = S.zona===z.dataset.z?'':z.dataset.z; $('fZona').value=S.zona; S.lim=80; draw();});
+  const sub = base.filter(r=>!S.zona||r.z===S.zona);
+  const cnt = {}; sub.forEach(r=>cnt[r.d]=(cnt[r.d]||0)+1);
+  const arr = Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10), mx = arr.length?arr[0][1]:1;
+  $('topTitle').textContent = 'Principales distritos / ciudades' + (S.mes?' · '+mLong(S.mes):'');
+  $('top').innerHTML = arr.map(([k,v])=>`<div class="hb" data-d="${esc(k)}"><div class="lb">${esc(k)}</div><div class="tr"><div style="width:${v/mx*100}%"></div></div><div class="v">${v}</div></div>`).join('') || '<div class="foot">Sin datos</div>';
+  document.querySelectorAll('#top .hb').forEach(h=>h.onclick=()=>{S.dist = S.dist===h.dataset.d?'':h.dataset.d; $('fDist').value=S.dist; S.lim=80; draw();});
+}
+function list(){
+  const q = S.q.trim().toUpperCase();
+  let rows = REC.filter(r=>(!S.mes||r.m===S.mes)&&(!S.zona||r.z===S.zona)&&(!S.dist||r.d===S.dist)&&(!S.est||r.e===S.est)&&(!q||r.n.includes(q)));
+  rows = rows.slice().sort((a,b)=> b.m.localeCompare(a.m) || a.d.localeCompare(b.d) || a.n.localeCompare(b.n));
+  $('count').textContent = rows.length.toLocaleString()+' tiendas';
+  $('tb').innerHTML = rows.slice(0,S.lim).map((r,i)=>`<tr><td style="color:var(--text3)">${i+1}</td><td class="nm">${esc(r.n)}</td><td>${esc(r.d)}</td><td><span class="badge z-${r.z}">${ZON[r.z]}</span></td><td class="${HOT.includes(r.m)?'hotm':''}">${mLong(r.m)}</td><td><span class="badge e-${r.e}">${EST[r.e]}</span></td><td style="color:var(--text2);min-width:260px">${r.o?esc(r.o):'<span style="color:var(--text3)">—</span>'}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:24px">Sin resultados con estos filtros</td></tr>';
+  const rest = rows.length - S.lim;
+  $('more').style.display = rest>0?'':'none'; $('more').textContent = `Ver más (${rest} restantes)`;
+  return rows;
+}
+function draw(){ chart(); side(); list(); }
+function init(){
+  $('fMes').innerHTML = '<option value="">Todos</option>' + MESES.slice().reverse().map(m=>`<option value="${m}">${mLong(m)}</option>`).join('');
+  $('fDist').innerHTML = '<option value="">Todos</option>' + [...new Set(REC.map(r=>r.d))].sort().map(d=>`<option>${esc(d)}</option>`).join('');
+  $('fMes').onchange = e=>{S.mes=e.target.value;S.lim=80;draw()};
+  $('fZona').onchange = e=>{S.zona=e.target.value;S.lim=80;draw()};
+  $('fDist').onchange = e=>{S.dist=e.target.value;S.lim=80;draw()};
+  $('fEst').onchange = e=>{S.est=e.target.value;S.lim=80;draw()};
+  $('fQ').oninput = e=>{S.q=e.target.value;S.lim=80;list()};
+  $('more').onclick = ()=>{S.lim+=200;list()};
+  $('reset').onclick = ()=>{Object.assign(S,{mes:'',zona:'',dist:'',est:'',q:'',lim:80});['fMes','fZona','fDist','fEst','fQ'].forEach(i=>$(i).value='');draw()};
+  $('csv').onclick = ()=>{
+    const q = S.q.trim().toUpperCase();
+    const rows = REC.filter(r=>(!S.mes||r.m===S.mes)&&(!S.zona||r.z===S.zona)&&(!S.dist||r.d===S.dist)&&(!S.est||r.e===S.est)&&(!q||r.n.includes(q))).sort((a,b)=>b.m.localeCompare(a.m)||a.d.localeCompare(b.d)||a.n.localeCompare(b.n));
+    const csv = ['Tienda;Distrito / ciudad;Zona;Mes;Estado;Motivo'].concat(rows.map(r=>[r.n,r.d,ZON[r.z],mLong(r.m),EST[r.e],r.o||''].join(';'))).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'})); a.download = 'nuevas_aperturas_tambo_2026.csv'; a.click();
+  };
+  $('foot').innerHTML = `Fuente: Reporte de Aperturas Tambo (cuenta) · datos al ${CORTE}. El mes corresponde a la fecha registrada por la cuenta para la tienda nueva; los meses recientes incluyen tiendas <b>programadas</b> con fecha posterior al corte. Se excluyen 3 tiendas desestimadas por Tambo. “Efectiva” = tienda ya implementada por la cuenta; “No efectiva” = se visitó pero no se pudo implementar (motivo indicado en el listado).`;
+  kpis(); draw();
+}
+init();
+</script>
+</body>
+</html>
