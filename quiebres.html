@@ -86,7 +86,7 @@ details.notes{background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 
 <div class="panel">
  <div class="row">
   <div><label>Cadena (KA)</label><select id="fCadena"></select></div>
-  <div><label>Zona</label><select id="fZona"><option value="">Lima y provincias</option><option value="L">Lima</option><option value="P">Provincias</option></select></div>
+  <div><label>Zona</label><select id="fZona"><option value="">Lima y provincias</option><option value="L">Lima</option><option value="PL">Playas</option><option value="P">Provincias</option></select></div>
   <div><label>Ciudad</label><select id="fCiudad"></select></div>
   <div><label>Desde</label><input type="date" id="fDesde"></div>
   <div><label>Hasta</label><input type="date" id="fHasta"></div>
@@ -161,7 +161,8 @@ $('leg').innerHTML=CH.map(c=>`<span><i style="background:${COL[c]}"></i>${c}</sp
 const quicks=[['Último día',()=>[MAX,MAX]],['Últimos 7 días',()=>[add(MAX,-6),MAX]],['Semana actual',()=>[weekStart(MAX),MAX]],['Semana pasada',()=>{const w=weekStart(MAX);return[add(w,-7),add(w,-1)]}],['Mes actual',()=>[MAX.slice(0,8)+'01',MAX]],['Mes anterior',()=>{const d=dt(MAX.slice(0,8)+'01');d.setDate(0);return[iso(d).slice(0,8)+'01',iso(d)]}]];
 $('quick').innerHTML=quicks.map((q,i)=>`<button class="chip" data-q="${i}">${q[0]}</button>`).join('');
 function setRange(a,b){S.days=new Set();S.lim=30;S.from=a;S.to=b;$('fDesde').value=a;$('fHasta').value=b;render()}
-const zonaOk=c=>!S.zona||(S.zona==='L'?LIMA(c):!LIMA(c));
+const PLAYAS=c=>c==='PLAYAS';
+const zonaOk=c=>!S.zona||(S.zona==='L'?LIMA(c):S.zona==='PL'?PLAYAS(c):!(LIMA(c)||PLAYAS(c)));
 const rowOk=(r,withCat=true)=>(!withCat||r[6]===S.cat)&&(!S.chain||r[2]===S.chain)&&zonaOk(r[4])&&(!S.city||r[4]===S.city)&&(!S.q||r[3].toUpperCase().includes(S.q));
 const base=()=>R.filter(r=>rowOk(r));
 function visits(pred,chain=S.chain,useGeo=true){return VC.reduce((n,[d,c,ci,v])=>n+((pred(d)&&(!chain||c===chain)&&(!useGeo||(zonaOk(ci)&&(!S.city||ci===S.city))))?v:0),0)}
